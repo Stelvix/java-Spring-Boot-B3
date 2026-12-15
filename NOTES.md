@@ -574,3 +574,91 @@ steevenhounkpe-sagbo@MacBook-Air-de-Steeven projet-starter %
 ```
 
 ##### Je commit
+
+
+#### TP 3 les repositories.
+
+J'ai mis en place le repository de ArticleRepository
+```
+public interface ArticleRepository extends JpaRepository<Article, Long> {
+    List<Article> findArticleByFournisseur_IdOrderByPrix(Long fournisseurId);
+
+    // Récupérer un article par sa référence
+    Optional<Article> findArticleByRef(String ref);
+
+    // vérifier l'existence d'une réference
+    boolean existsByRef(String ref);
+
+    // récupérer tout les articles triés par ref
+    List<ArticleDto> findAllArticleOrderedByRef(String ref);
+}
+```
+
+Je crée ensuite le service qui va l'implémenter
+```
+ // récupérer les articles par FournisseurID et triées par prix
+    public List<ArticleDto> findbyFourniseurIdOrdereByPrix(long fournisseurID) {
+        return articleRepository.findArticleByFournisseur_IdOrderByPrix(fournisseurID)
+                .stream()
+                .map(ArticleDto::of)
+                .toList();
+    }
+```
+Je récupère une liste d'article. Et ensuite j'implémente le service dans le controller.
+```
+    // méthode qui permet de passer en params un fournisseur ID
+    @GetMapping("/{fournisseurID}")
+    public List<ArticleDto> getArticlesByFournisseurID(@PathVariable long fournisseurID) {
+        List<ArticleDto> articles = fournisseurServices.findbyFourniseurIdOrdereByPrix(fournisseurID);
+        if (articles.isEmpty()) {
+            throw new Introuvable("Aucun article pour le fournisseur " + fournisseurID);
+        }
+        return articles;
+    }
+```
+
+J'installe 'Swagger' pour tester.
+Et voici le résultat: 
+```
+[
+  {
+    "id": 5,
+    "ref": "A02",
+    "designation": "Meuleuse 125 mm",
+    "prix": 37.85,
+    "fournisseur": "Française d'Imports"
+  },
+  {
+    "id": 11,
+    "ref": "A04",
+    "designation": "Scie sauteuse 250 W",
+    "prix": 59.9,
+    "fournisseur": "Française d'Imports"
+  },
+  {
+    "id": 1,
+    "ref": "A01",
+    "designation": "Perceuse P1",
+    "prix": 74.99,
+    "fournisseur": "Française d'Imports"
+  },
+  {
+    "id": 7,
+    "ref": "A03",
+    "designation": "Perceuse à colonne",
+    "prix": 185.25,
+    "fournisseur": "Française d'Imports"
+  }
+]
+```
+Ça renvoie bien les articles appartenant à ce fournisseur.
+
+
+Voici les noms des méthodes qui ont été utilisées dans CataloguecontrollerTest pour la méthode : `lesRequetesDerivees`
+
+- findByFournisseurIdOrderByPrix(), qui de récupère les articles par fournisseur ID et les trie par prix. Dans le cadre du test c'est l'id fournisseur 3.
+- getFournisseur().getId().isEqualTo(3), qui récupère l'id du fournisseur avec l'id 3.
+- findByRef() : qui récupère un article par sa référence. Dans le cadre du test c'est la référence A01.-
+- getDesignation () : qui récupère la désignation de l'article. Dans le cadre du test c'est la désignation "Perceuse P1".
+- existsByRef() : qui vérifie l'existence d'une référence. Dans le cadre du test c'est la référence A01. et il retourne true si l'article existe. et false si l'article n'existe pas.
+

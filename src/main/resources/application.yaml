@@ -8,5 +8,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+  security:
+    user:
+      name: "steeven"
+      password: "steeven-jeff"
 server:
   port: 8081
