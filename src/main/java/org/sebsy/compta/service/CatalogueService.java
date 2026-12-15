@@ -10,6 +10,7 @@ import java.util.List;
 
 
 @Service
+@Transactional(readOnly = true)
 public class CatalogueService {
 
     private final ArticleRepository articleRepository;
@@ -22,8 +23,7 @@ public class CatalogueService {
 
 
     // Méthode pour get tout les articles.
-    @Transactional
-    public List<ArticleDto> tous(){
+     public List<ArticleDto> tous(){
         return articleRepository
                 .findAllByOrderByRef()
                 .stream()
@@ -32,8 +32,7 @@ public class CatalogueService {
     }
 
     // Méthode pour get les articles par fournisseur ID
-    @Transactional
-    public List<ArticleDto> parFournisseur(Long id){
+     public List<ArticleDto> parFournisseur(Long id){
 
         boolean existingFournisseur =  fournisseurRepository.existsById(id);
         if (!existingFournisseur) {

@@ -662,3 +662,25 @@ Voici les noms des méthodes qui ont été utilisées dans CataloguecontrollerTe
 - getDesignation () : qui récupère la désignation de l'article. Dans le cadre du test c'est la désignation "Perceuse P1".
 - existsByRef() : qui vérifie l'existence d'une référence. Dans le cadre du test c'est la référence A01. et il retourne true si l'article existe. et false si l'article n'existe pas.
 
+
+### Combien de requêtes SQL la méthode tous() envoie-t-il à la base ?
+**Ma prédiction : 13 requêtes (1 + 12).**
+
+1. **1 requête pour les articles.** `findAllByOrderByRef()` est traduite par Spring Data
+   en une seule requête SQL : `select ... from article order by ref`. Le tri ne coûte pas
+   de requête en plus, car `ORDER BY` est une clause de la même requête, comme `WHERE`.
+
+2. **12 requêtes pour les fournisseurs.** Le fournisseur d'un article est chargé en *lazy* :
+   Hibernate ne le récupère pas avec l'article, il le va le chercher au moment où on y accède.
+   Dans le `.map(ArticleDto::of)`, chaque appel à `getFournisseur().getNom()` déclenche donc
+   une requête vers la table `fournisseur`. Je pense qu'il y en a une par article,
+   soit environ 12 pour les 12 articles de départ.
+
+Après avoir testé, voici mon résultat: Mes petites compréhensions.
+Pourquoi 4 et pas 13 req : pendant la transaction, Hibernate garde une session qui mémorise les entités déjà chargées (par leur id). Quand un article demande son fournisseur il va just le chercher dans le cache(de premier niveau) si il a déja été chargé. Sinon il va chercher en base.
+
+Ce qui fixe le nombre de requêtes : 1 requête pour les articles + 1 requête par fournisseur, soit 1 + 3 = 4 dans ma base.
+
+Si on ajoutait un 4ᵉ fournisseur avec des articles : Si il y avais 4 fournisseurs diffrents ça fera 4 req + 1 pour les articles. Vue que les fouenisseurs sont différent et vue qu'elles ne figurent pas encore dans le cache. J'en avais prédit 13 au début , mais après excécution j'en observé 4. Une pour les articles et les 3 autres pour les fourbnisseurs.
+
+Si on ajoutait un 4ᵉ fournisseur avec des articles, il y aurait 1 + 4 = 5 requêtes.
