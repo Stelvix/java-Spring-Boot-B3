@@ -1,6 +1,7 @@
 package org.sebsy.compta.service;
 
 import org.sebsy.compta.DTOs.ArticleDto;
+import org.sebsy.compta.domain.Article;
 import org.sebsy.compta.repo.ArticleRepository;
 import org.sebsy.compta.repo.FournisseurRepository;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,14 @@ public class CatalogueService {
                 .map(ArticleDto::of)
                 .toList();
     };
+
+    // trouver un article par id
+    public ArticleDto trouver(Long id){
+       return articleRepository
+               .findById(id)
+               .map(ArticleDto::of)
+               .orElseThrow(() ->new Introuvable("l'article avec l'id " + id + " n'a pas été trouvé."));
+    }
 
 
 
