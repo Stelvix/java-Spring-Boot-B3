@@ -2,10 +2,14 @@ package org.sebsy.compta.service;
 
 import org.sebsy.compta.DTOs.ArticleDto;
 import org.sebsy.compta.domain.Article;
+import org.sebsy.compta.domain.Fournisseur;
 import org.sebsy.compta.repo.ArticleRepository;
 import org.sebsy.compta.repo.FournisseurRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -52,6 +56,35 @@ public class CatalogueService {
                .findById(id)
                .map(ArticleDto::of)
                .orElseThrow(() ->new Introuvable("l'article avec l'id " + id + " n'a pas été trouvé."));
+    }
+
+    // la pagination
+    public Page<ArticleDto> page(Pageable pageable){
+        return articleRepository
+                .findAll(pageable)
+                .map(ArticleDto::of);
+    }
+
+    // créer un nouvel article
+    @Transactional
+    public ArticleDto creer(NouvelArticle nouvelArticle){
+        // récupérer le fournisseur.
+        Fournisseur existingFournisseur = fournisseurRepository
+                .findById(nouvelArticle.fournisseurId())
+                .orElseThrow(()-> new Introuvable("Fournisseur " + nouvelArticle.fournisseurId() + " non trouvé"));
+
+        Article nArticle = new Article(
+                nouvelArticle.ref(),
+                nouvelArticle.designation(),
+                nouvelArticle.prix()
+        );
+
+        // rattacher le fournisseur à l'article.
+        existingFournisseur.ajouterArticle(nArticle);
+
+        Article savedNewArticle = articleRepository.save(nArticle);
+        return ArticleDto.of(savedNewArticle);
+
     }
 
 
