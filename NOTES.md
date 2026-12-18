@@ -684,3 +684,24 @@ Ce qui fixe le nombre de requêtes : 1 requête pour les articles + 1 requête p
 Si on ajoutait un 4ᵉ fournisseur avec des articles : Si il y avais 4 fournisseurs diffrents ça fera 4 req + 1 pour les articles. Vue que les fouenisseurs sont différent et vue qu'elles ne figurent pas encore dans le cache. J'en avais prédit 13 au début , mais après excécution j'en observé 4. Une pour les articles et les 3 autres pour les fourbnisseurs.
 
 Si on ajoutait un 4ᵉ fournisseur avec des articles, il y aurait 1 + 4 = 5 requêtes.
+
+## TP 04
+
+J'ai testé les six requêtes avec `api.http` :
+
+| Requête | Prédit | Obtenu |
+| --- | --- | --- |
+| Articles du fournisseur 3 | 200 | 200 |
+| Articles du fournisseur 99 | 404 | 404 |
+| Article 1 | 200 | 200 |
+| Page de 3 articles, triés par prix décroissant | 200 | 200 |
+| POST valide | 201 | 201 |
+| POST avec une `ref` vide | 400 | 400 |
+
+Le `Location` de mon POST : `/api/articles/19`
+
+Le fournisseur 99 n'existe pas, donc mon service lève `Introuvable` et le client reçoit un 404.
+
+Pour le POST, j'avais oublié `@Valid` au début. Sans lui, les contraintes de `NouvelArticle` ne sont pas vérifiées.
+
+C'est la pagination qui m'a posé le plus de problèmes. Je renvoyais une `List` au lieu d'une `Page`, donc le test ne trouvait pas `content`. J'ai aussi eu une erreur 500 dans Swagger, parce que le tri était mal envoyé. Je l'ai réglée avec `@ParameterObject`.
