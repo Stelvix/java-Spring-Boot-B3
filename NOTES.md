@@ -705,3 +705,70 @@ Le fournisseur 99 n'existe pas, donc mon service lève `Introuvable` et le clien
 Pour le POST, j'avais oublié `@Valid` au début. Sans lui, les contraintes de `NouvelArticle` ne sont pas vérifiées.
 
 C'est la pagination qui m'a posé le plus de problèmes. Je renvoyais une `List` au lieu d'une `Page`, donc le test ne trouvait pas `content`. J'ai aussi eu une erreur 500 dans Swagger, parce que le tri était mal envoyé. Je l'ai réglée avec `@ParameterObject`.
+
+
+## Projet
+
+### Jalon 1 : lire un bon
+
+`GET http://localhost:8081/api/bons/3` répond `200` :
+
+```json
+{
+  "numero": 3,
+  "date": "2026-04-03T17:30:00",
+  "fournisseur": "Dubois & Fils",
+  "statut": "LIVRE",
+  "lignes": [
+    {
+      "ref": "D01",
+      "designation": "Boulon laiton 5 x 40 mm (sachet de 10)",
+      "quantite": 25,
+      "montant": 110.00
+    },
+    {
+      "ref": "D03",
+      "designation": "Boulon acier zingué 4 x 40 mm (sachet de 10)",
+      "quantite": 40,
+      "montant": 72.00
+    },
+    {
+      "ref": "D04",
+      "designation": "Coffret mèches à bois",
+      "quantite": 15,
+      "montant": 183.75
+    }
+  ],
+  "totalHt": 365.75
+}
+```
+
+### Jalon 2 : créer un bon
+
+Le bon créé depuis `api.http`.
+
+`POST http://localhost:8081/api/bons` répond `201`, avec `Location: /api/bons/9` :
+
+```json
+{
+  "numero": 9,
+  "date": "2026-12-19T00:49:36.670649",
+  "fournisseur": "Dubois & Fils",
+  "statut": "BROUILLON",
+  "lignes": [
+    {
+      "ref": "D03",
+      "designation": "Boulon acier zingué 4 x 40 mm (sachet de 10)",
+      "quantite": 20,
+      "montant": 36.00
+    },
+    {
+      "ref": "D04",
+      "designation": "Coffret mèches à bois",
+      "quantite": 2,
+      "montant": 24.50
+    }
+  ],
+  "totalHt": 60.50
+}
+```

@@ -26,6 +26,6 @@ public class BonController {
     @PostMapping("/api/bons")
     public ResponseEntity<BonDto> creerBon(@Valid @RequestBody NouveauBon nouveauBon) {
         BonDto creer = bonService.creer(nouveauBon);
-        return ResponseEntity.created(URI.create("/api/bons" + creer.numero())).body(creer);
+        return ResponseEntity.created(URI.create("/api/bons/" + creer.numero())).body(creer);
     }
 }

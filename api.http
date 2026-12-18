@@ -21,3 +21,14 @@ POST http://localhost:8081/api/articles
 Content-Type: application/json
 
 {"ref":"","designation":"Niveau à bulle 60 cm","prix":18.90,"fournisseurId":3}
+
+
+### Les bons
+### pour lire un bon par id, le bon 3
+GET http://localhost:8081/api/bons/3
+
+### creer un bon
+POST http://localhost:8081/api/bons
+Content-Type: application/json
+
+{"fournisseurId":3,"lignes":[{"articleId":6,"quantite":20},{"articleId":8,"quantite":2}]}
