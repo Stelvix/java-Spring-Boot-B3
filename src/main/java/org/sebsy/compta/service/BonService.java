@@ -55,7 +55,11 @@ public class BonService {
             if (!article.getFournisseur().getId().equals(existonFournisseur.getId())) {
                 throw new Conflit("L'article " + article.getRef() + " est vendu par un autre fournisseur");
             }
-            newBon.ajouterLigne(article, ligne.quantite());
+            try {
+                newBon.ajouterLigne(article, ligne.quantite());
+            } catch (IllegalStateException e) {
+                throw new Conflit("L'article " + article.getRef() + " est présent sur deux lignes");
+            }
         }
 
         return BonDto.of(bonRepository.save(newBon));
