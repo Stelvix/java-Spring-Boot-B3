@@ -34,7 +34,8 @@ public class ArticleController {
 
     // Get tout les articles avec pagination
     @GetMapping("/api/articles")
-    public Page<ArticleDto> getArticlesPageable(@ParameterObject Pageable pageable) {        return catalogueService.page(pageable);
+    public Page<ArticleDto> getArticlesPageable(@ParameterObject Pageable pageable) {
+        return catalogueService.page(pageable);
     }
 
     // post pour creer un article avec son fournisseur.

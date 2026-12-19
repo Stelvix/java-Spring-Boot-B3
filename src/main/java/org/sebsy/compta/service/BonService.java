@@ -7,6 +7,8 @@ import org.sebsy.compta.domain.Fournisseur;
 import org.sebsy.compta.repo.ArticleRepository;
 import org.sebsy.compta.repo.BonRepository;
 import org.sebsy.compta.repo.FournisseurRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,4 +68,13 @@ public class BonService {
 
 
     }
+
+    // les bons d'un fournisseur, page par page
+    public Page<BonDto> parFournisseur(Long fournisseurId, Pageable pageable) {
+        if (!fournisseurRepository.existsById(fournisseurId)) {
+            throw new Introuvable("Fournisseur " + fournisseurId + " introuvable");
+        }
+        return bonRepository.findByFournisseurId(fournisseurId, pageable).map(BonDto::of);
+    }
+
 }

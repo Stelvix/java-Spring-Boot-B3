@@ -2,6 +2,7 @@ package org.sebsy.compta.web;
 
 import org.sebsy.compta.service.Conflit;
 import org.sebsy.compta.service.Introuvable;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -37,5 +38,12 @@ public class GestionErreurs {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "La demande est invalide");
         probleme.setProperty("champs", champs);
         return probleme;
+    }
+
+    // 400 : tri sur une propriété qui n'existe pas
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ProblemDetail triInconnu(PropertyReferenceException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "Tri impossible : la propriété " + e.getPropertyName() + " n'existe pas");
     }
 }
