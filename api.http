@@ -32,3 +32,21 @@ POST http://localhost:8081/api/bons
 Content-Type: application/json
 
 {"fournisseurId":3,"lignes":[{"articleId":6,"quantite":20},{"articleId":8,"quantite":2}]}
+
+### quantité à 0 (400 avec champs)
+POST http://localhost:8081/api/bons
+Content-Type: application/json
+
+{"fournisseurId":3,"lignes":[{"articleId":6,"quantite":0}]}
+
+### article d'un autre fournisseur (409)
+POST http://localhost:8081/api/bons
+Content-Type: application/json
+
+{"fournisseurId":3,"lignes":[{"articleId":1,"quantite":1}]}
+
+### une page de bons
+GET http://localhost:8081/api/fournisseurs/3/bons?page=0&size=2&sort=numero
+
+###  tri inconnu (400)
+GET http://localhost:8081/api/fournisseurs/3/bons?sort=inconnu
